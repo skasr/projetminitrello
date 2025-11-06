@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mini Trello</title>
+    <link rel="stylesheet" href="styles.css">
+    <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+</head>
+<body>
+    
+<div x-data="taches">
+    
+    <div class="container">
+        
+        <h1>Mini Trello</h1>
+        <p class="subtitle">Mes tâches</p>
+
+        <div class="search-box">
+            <input type="text" 
+                   x-model="recherche" 
+                   placeholder="Rechercher..."
+                   class="search-input">
+            
+            <select x-model="filtre" class="filter-select">
+                <option value="all">Tous</option>
+                <option value="todo">A faire</option>
+                <option value="doing">En cours</option>
+                <option value="finished">Terminé</option>
+            </select>
+        </div>
+
+        <button @click="afficherForm = !afficherForm" class="btn-add">
+            <span x-show="!afficherForm">+ Ajouter une tâche</span>
+            <span x-show="afficherForm">Fermer</span>
+        </button>
+
+        <div x-show="afficherForm" class="form-container">
+            <h2>Nouvelle tâche</h2>
+            
+            <form @submit.prevent="ajouterTache">
+                <div class="form-group">
+                    <label>Titre</label>
+                    <input type="text" x-model="nouvelleTache.titre" required>
+                </div>
+                
+                <div class="form-group">
+                    <label>Description</label>
+                    <textarea x-model="nouvelleTache.desc" rows="3" required></textarea>
+                </div>
+                
+                <div class="form-group">
+                    <label>Statut</label>
+                    <select x-model="nouvelleTache.statut">
+                        <option value="todo">A faire</option>
+                        <option value="doing">En cours</option>
+                        <option value="finished">Terminé</option>
+                    </select>
+                </div>
+                
+                <button type="submit" class="btn-submit">Ajouter</button>
+            </form>
+        </div>
+
+        <div class="stats-grid">
+            <div class="stat-card stat-todo">
+                <div class="stat-label">A faire</div>
+                <div class="stat-number" x-text="compterStatut('todo')"></div>
+            </div>
+            <div class="stat-card stat-doing">
+                <div class="stat-label">En cours</div>
+                <div class="stat-number" x-text="compterStatut('doing')"></div>
+            </div>
+            <div class="stat-card stat-done">
+                <div class="stat-label">Terminé</div>
+                <div class="stat-number" x-text="compterStatut('finished')"></div>
+            </div>
+        </div>
+
+        <div class="taches-grid">
+            <template x-for="t in tachesFiltrees" :key="t.id">
+                <div class="carte-tache">
+                    
+                    <div x-show="idEdit != t.id">
+                        <div class="tache-header">
+                            <h3 x-text="t.titre"></h3>
+                            <span class="badge" 
+                                  :class="t.statut == 'todo' ? 'badge-todo' : t.statut == 'doing' ? 'badge-doing' : 'badge-done'"
+                                  x-text="nomStatut(t.statut)"></span>
+                        </div>
+                        
+                        <p class="tache-desc" x-text="t.desc"></p>
+                        
+                        <div class="statut-change">
+                            <label>Changer statut:</label>
+                            <select @change="changerStatut(t.id, $event.target.value)" :value="t.statut">
+                                <option value="todo">A faire</option>
+                                <option value="doing">En cours</option>
+                                <option value="finished">Terminé</option>
+                            </select>
+                        </div>
+
+                        <div class="btn-group">
+                            <button @click="modifierTache(t)" class="btn-edit">
+                                Modifier
+                            </button>
+                            <button @click="supprimerAvecConfirm(t.id)" class="btn-delete">
+                                Supprimer
+                            </button>
+                        </div>
+                    </div>
+
+                    <div x-show="idEdit == t.id">
+                        <form @submit.prevent="sauvegarderModif">
+                            <div class="form-group-small">
+                                <label>Titre</label>
+                                <input type="text" x-model="formEdit.titre" required>
+                            </div>
+                            <div class="form-group-small">
+                                <label>Description</label>
+                                <textarea x-model="formEdit.desc" rows="2" required></textarea>
+                            </div>
+                            <div class="form-group-small">
+                                <label>Statut</label>
+                                <select x-model="formEdit.statut">
+                                    <option value="todo">A faire</option>
+                                    <option value="doing">En cours</option>
+                                    <option value="finished">Terminé</option>
+                                </select>
+                            </div>
+                            <div class="btn-group">
+                                <button type="submit" class="btn-save">Sauver</button>
+                                <button type="button" @click="annulerEdit" class="btn-cancel">Annuler</button>
+                            </div>
+                        </form>
+                    </div>
+
+                </div>
+            </template>
+        </div>
+
+        <div x-show="tachesFiltrees.length == 0" class="empty">
+            Aucune tâche
+        </div>
+
+    </div>
+</div>
+
+<script src="app.js"></script>
+
+</body>
+</html>
